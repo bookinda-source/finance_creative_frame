@@ -1,0 +1,403 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.header { padding: 28px 24px 16px; border-bottom: 1px solid var(--color-border-tertiary); }
+.header h1 { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+.header p { font-size: 14px; color: var(--color-text-secondary); margin-top: 4px; }
+.filters { display: flex; gap: 8px; padding: 16px 24px; flex-wrap: wrap; }
+.filter-btn { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--color-border-secondary); background: transparent; color: var(--color-text-secondary); font-size: 13px; cursor: pointer; transition: all .15s; }
+.filter-btn:hover { border-color: var(--color-border-primary); color: var(--color-text-primary); }
+.filter-btn.active { background: var(--color-text-primary); color: var(--color-background-primary); border-color: var(--color-text-primary); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; padding: 8px 24px 32px; }
+.card { border: 1px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); background: var(--color-background-secondary); overflow: hidden; transition: transform .15s; cursor: default; }
+.card:hover { transform: translateY(-2px); border-color: var(--color-border-secondary); }
+.card-top { padding: 16px 18px 12px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.brand-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 500; }
+.badge { font-size: 11px; padding: 3px 8px; border-radius: 10px; font-weight: 500; white-space: nowrap; }
+.card-name { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-top: 10px; padding: 0 18px 4px; }
+.card-tagline { font-size: 13px; color: var(--color-text-secondary); padding: 0 18px 10px; font-style: italic; }
+.card-divider { height: 1px; background: var(--color-border-tertiary); margin: 0 18px; }
+.card-body { padding: 12px 18px 16px; }
+.label { font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 5px; margin-top: 10px; }
+.label:first-child { margin-top: 0; }
+.value { font-size: 13px; color: var(--color-text-primary); line-height: 1.55; }
+.pill-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.pill { font-size: 11px; padding: 3px 8px; border-radius: 8px; border: 1px solid var(--color-border-tertiary); color: var(--color-text-secondary); }
+.count { font-size: 13px; color: var(--color-text-tertiary); padding: 8px 24px 0; }
+</style>
+
+<div class="header">
+  <h1>20 креативных рамок банков и финтеха</h1>
+  <p>Как финансовые бренды уходят от скуки продуктов к человеческим историям</p>
+</div>
+<div class="filters">
+  <button class="filter-btn active" onclick="filter('all',event)">Все (20)</button>
+  <button class="filter-btn" onclick="filter('bank',event)">Традиционные банки</button>
+  <button class="filter-btn" onclick="filter('fintech',event)">Финтех / Необанки</button>
+  <button class="filter-btn" onclick="filter('invest',event)">Инвестиции / Страхование</button>
+  <button class="filter-btn" onclick="filter('payment',event)">Платёжные системы</button>
+</div>
+<div class="count" id="count">Показано 20 рамок</div>
+<div class="grid" id="grid"></div>
+
+<script>
+const brands = [
+  {
+    name: "Visa",
+    icon: "VISA",
+    iconSize: "11px",
+    color: "#1a1f71",
+    textColor: "#fff",
+    badge: "Платёжные",
+    badgeBg: "#e8effe",
+    badgeColor: "#1a3db0",
+    cat: "payment",
+    tagline: "Everywhere You Want to Be",
+    framework: "Acceptance Ubiquity Framework",
+    core: "Visa не продаёт карту — она продаёт отсутствие ограничений. Рамка строится на ощущении, что с Visa весь мир открыт. Кампания Go World (Олимпиада) показывала спортсменов из малых стран — идея, что Visa даёт доступ туда, куда иначе не попасть.",
+    pillars: ["Безграничный доступ", "Олимпийское партнёрство", "Истории аутсайдеров", "Глобальная принадлежность"],
+    tone: "Вдохновляющий, глобальный, оптимистичный"
+  },
+  {
+    name: "Mastercard",
+    icon: "MC",
+    iconSize: "13px",
+    color: "#eb001b",
+    textColor: "#fff",
+    badge: "Платёжные",
+    badgeBg: "#fee8e8",
+    badgeColor: "#9b0010",
+    cat: "payment",
+    tagline: "Priceless",
+    framework: "Priceless Moments Platform",
+    core: "С 1997 года одна формула: список покупок с ценами → финальная эмоция = Priceless. Рамка основана на противопоставлении транзакции и смысла. Расширена в Priceless Cities — эксклюзивные впечатления для кардхолдеров: ужины с шефами, закрытые матчи, концерты.",
+    pillars: ["Транзакция → смысл", "Формульная структура", "Experiential loyalty", "Нельзя купить за деньги"],
+    tone: "Эмоциональный, тёплый, ностальгический"
+  },
+  {
+    name: "American Express",
+    icon: "AE",
+    iconSize: "13px",
+    color: "#016fd0",
+    textColor: "#fff",
+    badge: "Платёжные",
+    badgeBg: "#e8f2fe",
+    badgeColor: "#014a9a",
+    cat: "payment",
+    tagline: "Don't Live Life Without It",
+    framework: "Member Since Prestige Framework",
+    core: "AmEx строит рамку вокруг принадлежности к клубу. Не «клиент», а «Member». Дата «Member Since» на карте — знак статуса. Small Business Saturday (2010) переключила нарратив с элитарности на поддержку местного бизнеса, сохранив ощущение причастности.",
+    pillars: ["Membership > клиентство", "Давность как статус", "Small business community", "Premium доступ к жизни"],
+    tone: "Уверенный, статусный, с теплотой"
+  },
+  {
+    name: "PayPal",
+    icon: "PP",
+    iconSize: "13px",
+    color: "#003087",
+    textColor: "#fff",
+    badge: "Финтех",
+    badgeBg: "#e8effe",
+    badgeColor: "#002060",
+    cat: "fintech",
+    tagline: "New Money",
+    framework: "Money Democratization Story",
+    core: "PayPal позиционировал себя как деньги для тех, кому традиционные финансы закрыты. Кампания New Money (2016) показывала молодых предпринимателей, фрилансеров, мам с магазином Etsy. Рамка: финансовая система для всех, а не только для тех, у кого есть пиджак.",
+    pillars: ["Финансовая инклюзия", "Нетрадиционный предприниматель", "Peer-to-peer как сила", "Anti-banking establishment"],
+    tone: "Демократичный, воодушевляющий, прямой"
+  },
+  {
+    name: "Revolut",
+    icon: "R",
+    iconSize: "20px",
+    color: "#191c1f",
+    textColor: "#fff",
+    badge: "Финтех",
+    badgeBg: "#f0f0f0",
+    badgeColor: "#333",
+    cat: "fintech",
+    tagline: "Way More Than a Bank",
+    framework: "Anti-Bank Manifesto",
+    core: "Revolut с самого запуска позиционируется не как банк, а как технологическая компания, которая умеет делать то, что банки не могут или не хотят. Рамка строится на friction: комиссия за конвертацию — воровство, очереди — унижение. Revolut = устранение боли.",
+    pillars: ["Банки как антагонист", "Прозрачность комиссий", "Tech-first нарратив", "Traveller persona"],
+    tone: "Дерзкий, прямой, технологичный"
+  },
+  {
+    name: "Monzo",
+    icon: "M",
+    iconSize: "20px",
+    color: "#ff4f64",
+    textColor: "#fff",
+    badge: "Финтех",
+    badgeBg: "#fee8eb",
+    badgeColor: "#b0001a",
+    cat: "fintech",
+    tagline: "A Bank for People",
+    framework: "Community-Built Bank",
+    core: "Monzo строил бренд через сообщество до запуска продукта. Коралловая карта стала символом принадлежности, очередь на бета-доступ — инструментом желания. Рамка: банк, который слушает пользователей в Slack и строит продукт вместе с ними.",
+    pillars: ["Community-first launch", "Продукт как разговор", "Прозрачность финансов", "Waiting list как статус"],
+    tone: "Дружелюбный, честный, человечный"
+  },
+  {
+    name: "Wise",
+    icon: "W",
+    iconSize: "20px",
+    color: "#9fe870",
+    textColor: "#163300",
+    badge: "Финтех",
+    badgeBg: "#edfade",
+    badgeColor: "#163300",
+    cat: "fintech",
+    tagline: "Money Without Borders",
+    framework: "Hidden Fee Exposé",
+    core: "Wise (ex-TransferWise) построил весь бренд на разоблачении скрытых комиссий банков. Кампания «Banks are lying to you» показывала реальный курс vs. банковский. Рамка: честность как продуктовая ценность, а не маркетинговое обещание. Каждый перевод показывает, сколько сэкономлено.",
+    pillars: ["Radical fee transparency", "Банки как лжецы", "Real exchange rate", "Мигрант / экспат персона"],
+    tone: "Честный, прямой, немного возмущённый"
+  },
+  {
+    name: "N26",
+    icon: "N26",
+    iconSize: "11px",
+    color: "#26282e",
+    textColor: "#fff",
+    badge: "Финтех",
+    badgeBg: "#f0f0f0",
+    badgeColor: "#333",
+    cat: "fintech",
+    tagline: "The Mobile Bank",
+    framework: "Freedom Through Simplicity",
+    core: "N26 строит рамку вокруг идеи, что деньгами можно управлять за 5 минут в телефоне — освобождая время для жизни. Целевая персона — мобильный европеец, который живёт в 2–3 странах. Банк как невидимая инфраструктура, которая просто работает.",
+    pillars: ["Mobile-only как преимущество", "Nomadic lifestyle", "Простота = свобода", "Zero friction banking"],
+    tone: "Минималистичный, современный, спокойный"
+  },
+  {
+    name: "Chime",
+    icon: "C",
+    iconSize: "20px",
+    color: "#1ec677",
+    textColor: "#fff",
+    badge: "Финтех",
+    badgeBg: "#e8faf0",
+    badgeColor: "#0a6b3f",
+    cat: "fintech",
+    tagline: "Banking That Has Your Back",
+    framework: "No-Fee Empathy Platform",
+    core: "Chime фокусируется на американцах, которых традиционные банки штрафуют за бедность: overdraft fees, minimum balance. Рамка строится на эмпатии к жизни paycheck-to-paycheck. SpotMe (автоматический овердрафт без комиссии) — продуктовое воплощение рамки.",
+    pillars: ["Overdraft как несправедливость", "Paycheck persona", "Fee-free как этика", "Financial safety net"],
+    tone: "Заботливый, прямой, солидарный"
+  },
+  {
+    name: "Robinhood",
+    icon: "R",
+    iconSize: "20px",
+    color: "#00c805",
+    textColor: "#003800",
+    badge: "Инвестиции",
+    badgeBg: "#e8fde8",
+    badgeColor: "#003800",
+    cat: "invest",
+    tagline: "Investing for Everyone",
+    framework: "Wall Street Democratization",
+    core: "Robinhood построил бренд на мифе Робин Гуда буквально: комиссии брокеров — налог богатых на бедных. Рамка: фондовый рынок принадлежит всем. Дробные акции, zero commission — каждая функция как политическое заявление. Несмотря на скандалы 2021 года, рамка оказалась устойчивой.",
+    pillars: ["Wall Street как антагонист", "Zero commission как манифест", "Young investor persona", "Gamification инвестирования"],
+    tone: "Активистский, молодёжный, уверенный"
+  },
+  {
+    name: "Fidelity",
+    icon: "F",
+    iconSize: "20px",
+    color: "#538234",
+    textColor: "#fff",
+    badge: "Инвестиции",
+    badgeBg: "#edf5e6",
+    badgeColor: "#2e5a1a",
+    cat: "invest",
+    tagline: "Do What Matters Most",
+    framework: "Life Goals Architecture",
+    core: "Fidelity перешёл от «управление активами» к «достижение целей жизни». Рамка строится через планирование: выход на пенсию, образование детей, дом мечты. Инструмент Planning & Guidance Center делает инвестиции средством, а не целью. Реклама показывает моменты, ради которых копится.",
+    pillars: ["Цели > доходность", "Life stages narrative", "Retirement как свобода", "Personalized planning"],
+    tone: "Надёжный, заботливый, конкретный"
+  },
+  {
+    name: "Vanguard",
+    icon: "V",
+    iconSize: "20px",
+    color: "#811a20",
+    textColor: "#fff",
+    badge: "Инвестиции",
+    badgeBg: "#fce8e9",
+    badgeColor: "#5a0f14",
+    cat: "invest",
+    tagline: "Invest With Purpose",
+    framework: "Low-Cost Gospel",
+    core: "Vanguard создан на принципе: комиссии управляющих фондов — главный враг инвестора. Рамка строится как образовательная миссия: каждый процент комиссии — это годы вашей пенсии. Founder John Bogle — иконический образ честного человека против Wall Street. Бренд = идеология.",
+    pillars: ["Комиссии как зло", "Index fund евангелизм", "Investor-owned структура", "Bogle как герой"],
+    tone: "Образовательный, честный, принципиальный"
+  },
+  {
+    name: "Lemonade",
+    icon: "L",
+    iconSize: "20px",
+    color: "#ff0083",
+    textColor: "#fff",
+    badge: "Инвестиции",
+    badgeBg: "#ffe8f4",
+    badgeColor: "#8a0047",
+    cat: "invest",
+    tagline: "Insurance That Doesn't Suck",
+    framework: "Conflict of Interest Elimination",
+    core: "Lemonade построил страховой бренд на одном инсайте: традиционные страховщики зарабатывают, отказывая в выплатах — это конфликт интересов. Lemonade берёт фиксированный % и остаток отдаёт благотворительности. Рамка: страховка как взаимопомощь, а не бизнес на чужой беде.",
+    pillars: ["Конфликт интересов → устранён", "Giveback программа", "AI claims в секунды", "Insurance переосмыслена"],
+    tone: "Дерзкий, честный, оптимистичный"
+  },
+  {
+    name: "HSBC",
+    icon: "H",
+    iconSize: "20px",
+    color: "#db0011",
+    textColor: "#fff",
+    badge: "Традиционные",
+    badgeBg: "#fee8ea",
+    badgeColor: "#8b000b",
+    cat: "bank",
+    tagline: "Together We Thrive",
+    framework: "Cultural Perspectives Platform",
+    core: "HSBC использует свою глобальность как творческую рамку. Кампания «Different Values» показывала один и тот же символ (например, сова) с разными значениями в разных культурах. Идея: понимание культурных различий — это финансовое преимущество. Аэропортовые инсталляции — отдельный медиажанр бренда.",
+    pillars: ["Культурная относительность", "Global-local tension", "Airport as media", "Business insight через культуру"],
+    tone: "Интеллектуальный, глобальный, уважительный"
+  },
+  {
+    name: "ING",
+    icon: "ING",
+    iconSize: "11px",
+    color: "#ff6200",
+    textColor: "#fff",
+    badge: "Традиционные",
+    badgeBg: "#fff0e6",
+    badgeColor: "#8a3400",
+    cat: "bank",
+    tagline: "Do Your Thing",
+    framework: "Do Your Thing Empowerment",
+    core: "ING позиционируется как банк, который не мешает, а помогает делать то, что вам важно. Рамка строится от личной цели, а не от банковского продукта. Кампании показывают людей в момент реализации мечты — открытие бизнеса, путешествие, дом. Банк присутствует как невидимый союзник.",
+    pillars: ["Банк как союзник", "Личная цель в центре", "Do Your Thing энергия", "Невидимая инфраструктура"],
+    tone: "Воодушевляющий, энергичный, человечный"
+  },
+  {
+    name: "Santander",
+    icon: "S",
+    iconSize: "20px",
+    color: "#ec0000",
+    textColor: "#fff",
+    badge: "Традиционные",
+    badgeBg: "#fee8e8",
+    badgeColor: "#9b0000",
+    cat: "bank",
+    tagline: "The Bank of Opportunities",
+    framework: "Higher Education Equity Story",
+    core: "Santander выбрал образование как социальную миссию бренда: более 60 000 университетских стипендий в год — крупнейшая корпоративная программа такого рода. Рамка: банк как лифт социальной мобильности. Коммуникация строится через истории конкретных стипендиатов, а не через продукты.",
+    pillars: ["Education as mission", "Scholarship stories", "Social mobility нарратив", "University partnerships"],
+    tone: "Вдохновляющий, социально ответственный, конкретный"
+  },
+  {
+    name: "Barclays",
+    icon: "B",
+    iconSize: "20px",
+    color: "#00aeef",
+    textColor: "#fff",
+    badge: "Традиционные",
+    badgeBg: "#e8f8fe",
+    badgeColor: "#006fa0",
+    cat: "bank",
+    tagline: "It's Money, but Not as You Know It",
+    framework: "Digital Courage Platform",
+    core: "Barclays сделал финансовую грамотность и цифровую защиту своей рамкой. Кампании о мошенничестве, фишинге, скаме показывают реальные схемы — не чтобы напугать, а чтобы вооружить. Eagle Labs — программа поддержки стартапов — расширяет рамку в ecosystem builder.",
+    pillars: ["Digital literacy как миссия", "Scam awareness контент", "Startup ecosystem", "Empowerment через знание"],
+    tone: "Образовательный, доверительный, прямой"
+  },
+  {
+    name: "Goldman Sachs / Marcus",
+    icon: "GS",
+    iconSize: "13px",
+    color: "#6db33f",
+    textColor: "#fff",
+    badge: "Традиционные",
+    badgeBg: "#eef8e6",
+    badgeColor: "#3a6e1a",
+    cat: "bank",
+    tagline: "Banking Designed for Humans",
+    framework: "Anti-Fine-Print Transparency",
+    core: "Marcus — попытка Goldman Sachs создать потребительский банк без репутации Wall Street. Рамка строится на явном отрицании банковских хитростей: no fees, no gotchas, no surprises. Имя «Marcus» (имя основателя Goldman) создаёт ощущение личного, человеческого контакта.",
+    pillars: ["No gotchas как обещание", "Human name = human bank", "Wall Street без Wall Street", "Radical simplicity"],
+    tone: "Прямой, честный, намеренно нескучный"
+  },
+  {
+    name: "Klarna",
+    icon: "K",
+    iconSize: "20px",
+    color: "#ffb3c7",
+    textColor: "#5c0020",
+    badge: "Финтех",
+    badgeBg: "#ffe8ef",
+    badgeColor: "#7a0028",
+    cat: "fintech",
+    tagline: "Smoooth",
+    framework: "Shopping Joy Amplifier",
+    core: "Klarna намеренно ушла от финансового языка в язык lifestyle. Тройное «o» в Smoooth — визуальный манифест отсутствия трения. Кампания с Снуп Догом (Smooth Dogg) показала покупки как чистое удовольствие. BNPL позиционируется не как кредит, а как гибкость.",
+    pillars: ["Friction elimination", "Pop culture партнёрства", "BNPL без слова «кредит»", "Розовый как бренд-цвет"],
+    tone: "Игривый, поп-культурный, беззаботный"
+  },
+  {
+    name: "Ally Bank",
+    icon: "A",
+    iconSize: "20px",
+    color: "#7d00be",
+    textColor: "#fff",
+    badge: "Традиционные",
+    badgeBg: "#f3e8fe",
+    badgeColor: "#4a0072",
+    cat: "bank",
+    tagline: "Do It Right",
+    framework: "Radical Honesty Banking",
+    core: "Ally построил онлайн-банк на принципе, что традиционные банки используют сложность как оружие. Рамка: абсолютная прозрачность как продукт. Кампания «Banksgiving» раздавала деньги случайным людям в Thanksgiving. Все коммуникации строятся от честности, даже когда это неудобно.",
+    pillars: ["Сложность как манипуляция", "Transparency first", "No hidden fees манифест", "Random acts of generosity"],
+    tone: "Честный, дружелюбный, немного неформальный"
+  }
+];
+
+let currentFilter = "all";
+
+function filter(cat, e) {
+  currentFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+  renderGrid();
+}
+
+function renderGrid() {
+  const filtered = currentFilter === "all" ? brands : brands.filter(b => b.cat === currentFilter);
+  document.getElementById('count').textContent = `Показано ${filtered.length} рамок`;
+  document.getElementById('grid').innerHTML = filtered.map(b => `
+    <div class="card">
+      <div class="card-top">
+        <div class="brand-icon" style="background:${b.color};color:${b.textColor};font-size:${b.iconSize}">${b.icon}</div>
+        <span class="badge" style="background:${b.badgeBg};color:${b.badgeColor}">${b.badge}</span>
+      </div>
+      <div class="card-name">${b.name}</div>
+      <div class="card-tagline">"${b.tagline}"</div>
+      <div class="card-divider"></div>
+      <div class="card-body">
+        <div class="label">Название рамки</div>
+        <div class="value">${b.framework}</div>
+        <div class="label">Суть</div>
+        <div class="value">${b.core}</div>
+        <div class="label">Столпы</div>
+        <div class="pill-row">${b.pillars.map(p => `<span class="pill">${p}</span>`).join('')}</div>
+        <div class="label">Тон</div>
+        <div class="value">${b.tone}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+renderGrid();
+</script>
